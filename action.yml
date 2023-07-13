@@ -7,7 +7,7 @@ inputs:
   php-cs-fixer-version:
     description: 'Which php-cs-fixer release to download.'
     required: false
-    default: 'v3.7.0'
+    default: 'latest'
   create-annotations:
     description: 'Whether to create annotations based on checkstyle results.'
     required: false
@@ -91,9 +91,17 @@ runs:
   using: 'composite'
   steps:
     - name: Setup
+      if: inputs.php-cs-fixer-version != 'latest'
       shell: bash
       run: |
         curl --fail -L https://github.com/FriendsOfPHP/PHP-CS-Fixer/releases/download/${{ inputs.php-cs-fixer-version }}/php-cs-fixer.phar -o php-cs-fixer
+        chmod a+x php-cs-fixer
+
+    - name: Setup Latest Version
+      if: inputs.php-cs-fixer-version == 'latest'
+      shell: bash
+      run: |
+        curl --fail -L https://github.com/FriendsOfPHP/PHP-CS-Fixer/releases/latest/download/php-cs-fixer.phar -o php-cs-fixer
         chmod a+x php-cs-fixer
 
     - name: Download PHP CS Fixer rules
